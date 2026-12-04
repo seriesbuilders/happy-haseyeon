@@ -1,6 +1,6 @@
 import { ensureSchema, getSettings, sortCommentsForDisplay, maskSecretComments, landingCacheKey } from './_utils.js';
 import { postHeadTags } from './_seo.js';
-import { buildPixelHeadHtml, buildPixelBodyStartHtml, AD_COMMON_GTM_ID, buildGtmHeadHtml, buildGtmBodyHtml } from './_pixels.js';
+import { buildPixelHeadHtml, buildPixelBodyStartHtml, AD_COMMON_GTM_ID, buildGtmHeadHtml, buildGtmBodyHtml, AD_COMMON_CLARITY_ID, buildClarityHeadHtml } from './_pixels.js';
 import { sanitizePostBodyHtml, enrichLinkCardPreviews } from './_body.js';
 
 function escapeHtml(s) {
@@ -198,6 +198,7 @@ function renderPost(post, comments, settings, origin = 'https://tennis0915.com')
   const skipGtm = isAd ? AD_COMMON_GTM_ID : '';
   const pixelHead =
     (isAd ? buildGtmHeadHtml(AD_COMMON_GTM_ID) : '') +
+    (isAd ? buildClarityHeadHtml(AD_COMMON_CLARITY_ID) : '') +
     buildPixelHeadHtml(post.ad_pixels, { skipGtmId: skipGtm });
   const pixelBody =
     (isAd ? buildGtmBodyHtml(AD_COMMON_GTM_ID) : '') +
