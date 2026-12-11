@@ -306,6 +306,10 @@ export async function enrichLinkCardPreviews(html, opts = {}) {
     out = out.replace(tableRe, (full, open, inner, close) => {
       const { title, description, image, domain } = og;
       const meta = parseUrlMeta(url);
+      // 다른 사이트로 튕겨 나간 결과(예: 해외 접속 차단 안내 페이지)는 믿지 않는다.
+      // 저장된 카드에 제목이 있으면 저장된 카드를 그대로 둔다.
+      const savedTitle = (open.match(/data-title="([^"]*)"/i)?.[1] || '').trim();
+      if (savedTitle && domain && meta.domain && domain !== meta.domain) return full;
       const card = buildLinkCardBlockHtml({
         // 클릭 URL은 저장된 원본(utm 유지). OG 메타만 채움
         url,
