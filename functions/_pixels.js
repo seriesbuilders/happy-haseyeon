@@ -354,6 +354,22 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 /** 광고 랜딩 전체에 공통 적용하는 Microsoft Clarity (방문 기록·히트맵). 비우면 넣지 않는다. */
 export const AD_COMMON_CLARITY_ID = 'znph3uqwzy';
 
+/**
+ * 브랜드별 공통 태그. 광고 글 본문에 그 브랜드 쇼핑몰(host) 링크가 있으면 공통 GTM·Clarity 를 이 값으로 바꿔 넣는다.
+ * 본문에 기본 브랜드(repurely.com) 링크가 함께 있으면 헷갈리므로 기본 값을 그대로 쓴다.
+ */
+export const AD_BRAND_TAGS = [{ name: '닥터누센트', host: 'drnussent.com', gtm: 'GTM-WMLNQ4PW', clarity: 'znoqjqsg1h' }];
+const AD_DEFAULT_HOST = 'repurely.com';
+
+export function adCommonTagsFor(body) {
+  const s = String(body || '');
+  const has = (host) => s.includes('//' + host + '/') || s.includes('//www.' + host + '/');
+  if (!has(AD_DEFAULT_HOST)) {
+    for (const b of AD_BRAND_TAGS) if (has(b.host)) return { brand: b.name, gtm: b.gtm, clarity: b.clarity };
+  }
+  return { brand: '', gtm: AD_COMMON_GTM_ID, clarity: AD_COMMON_CLARITY_ID };
+}
+
 export function buildClarityHeadHtml(clarityId) {
   const id = cleanId(clarityId);
   if (!id) return '';

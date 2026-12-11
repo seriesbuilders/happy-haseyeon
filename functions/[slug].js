@@ -1,6 +1,6 @@
 import { ensureSchema, getSettings, sortCommentsForDisplay, maskSecretComments, landingCacheKey } from './_utils.js';
 import { postHeadTags } from './_seo.js';
-import { buildPixelHeadHtml, buildPixelBodyStartHtml, AD_COMMON_GTM_ID, buildGtmHeadHtml, buildGtmBodyHtml, AD_COMMON_CLARITY_ID, buildClarityHeadHtml } from './_pixels.js';
+import { buildPixelHeadHtml, buildPixelBodyStartHtml, AD_COMMON_GTM_ID, buildGtmHeadHtml, buildGtmBodyHtml, AD_COMMON_CLARITY_ID, buildClarityHeadHtml, adCommonTagsFor } from './_pixels.js';
 import { sanitizePostBodyHtml, enrichLinkCardPreviews } from './_body.js';
 
 function escapeHtml(s) {
@@ -195,13 +195,15 @@ function renderPost(post, comments, settings, origin = 'https://tennis0915.com')
   const profileName = settings.profile_name || '행복하서연';
   const { headHtml } = postHeadTags(post, settings, origin);
   const isAd = post.category === '광고';
-  const skipGtm = isAd ? AD_COMMON_GTM_ID : '';
+  // 공통 GTM·Clarity 는 브랜드에 따라 고른다 (본문에 닥터누센트 쇼핑몰 링크가 있으면 닥터누센트 값)
+  const commonTags = isAd ? adCommonTagsFor(post.body) : { gtm: '', clarity: '' };
+  const skipGtm = isAd ? commonTags.gtm : '';
   const pixelHead =
-    (isAd ? buildGtmHeadHtml(AD_COMMON_GTM_ID) : '') +
-    (isAd ? buildClarityHeadHtml(AD_COMMON_CLARITY_ID) : '') +
+    (isAd ? buildGtmHeadHtml(commonTags.gtm) : '') +
+    (isAd ? buildClarityHeadHtml(commonTags.clarity) : '') +
     buildPixelHeadHtml(post.ad_pixels, { skipGtmId: skipGtm });
   const pixelBody =
-    (isAd ? buildGtmBodyHtml(AD_COMMON_GTM_ID) : '') +
+    (isAd ? buildGtmBodyHtml(commonTags.gtm) : '') +
     buildPixelBodyStartHtml(post.ad_pixels, { skipGtmId: skipGtm });
   const profileImg = settings.profile_image
     ? `<img class="avatar" src="${escapeHtml(settings.profile_image)}" alt="" />`
