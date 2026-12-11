@@ -464,9 +464,15 @@
   text-decoration: none !important;
 }
 
+/* 카드 설명은 한 줄만 보여주고 넘치면 … 으로 줄인다 (쇼핑몰이 긴 설명을 줄 때 카드가 길어지지 않게) */
 .post-body table.link-card a.link-card-desc,
 .post-body a.link-card-desc {
-  display: block !important;
+  display: -webkit-box !important;
+  -webkit-box-orient: vertical !important;
+  -webkit-line-clamp: 1 !important;
+  line-clamp: 1 !important;
+  overflow: hidden !important;
+  word-break: break-all !important;
   margin-top: 6px !important;
   font-size: 13px !important;
   line-height: 1.45 !important;

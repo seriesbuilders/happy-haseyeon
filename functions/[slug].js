@@ -319,7 +319,7 @@ function renderPost(post, comments, settings, origin = 'https://tennis0915.com')
   ${pixelHead}
   <link rel="stylesheet" href="/css/common.css" />
   <link rel="stylesheet" href="/css/main.css" />
-  <link rel="stylesheet" href="/css/blog.css?v=20261125-nvpfull" />
+  <link rel="stylesheet" href="/css/blog.css?v=20261211-desc1" />
 </head>
 <body>
   ${pixelBody}
