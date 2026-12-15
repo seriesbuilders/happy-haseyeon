@@ -368,7 +368,21 @@ export function neutralizeImageLinks(html) {
   });
 }
 
+/**
+ * 2026-12-15: 본문 사진이 30장(18MB)씩이라 휴대폰 첫 화면이 8초 걸림 → 3번째 사진부터 loading="lazy"(스크롤해서 가까워질 때 받기).
+ * 첫 2장은 첫 화면에 보이므로 그대로. 이미 loading이 있는 사진은 건드리지 않는다. 저장된 글은 바꾸지 않고 내보낼 때만.
+ */
+export function lazyLoadImages(html, eager = 2) {
+  if (!html || html.indexOf('<img') < 0) return html || '';
+  let n = 0;
+  return html.replace(/<img\b([^>]*)>/gi, (tag, attrs) => {
+    n += 1;
+    if (n <= eager || /\sloading\s*=/i.test(attrs)) return tag;
+    return '<img loading="lazy" decoding="async"' + attrs + '>';
+  });
+}
+
 export function sanitizePostBodyHtml(html) {
   // 공개 페이지도 에디터 저장본과 동일하게: 빈 카드 복구 + 출처 잔여 제거 + 사진의 빈·홈 링크 무력화
-  return neutralizeImageLinks(stripSavedCitationBlocks(rebuildEmptyLinkCards(html || '')));
+  return lazyLoadImages(neutralizeImageLinks(stripSavedCitationBlocks(rebuildEmptyLinkCards(html || ''))));
 }
